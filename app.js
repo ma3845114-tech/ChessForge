@@ -613,8 +613,10 @@
         b.addEventListener('click', () => { close(); resolve(t); });
         row.appendChild(b);
       });
+      const openedAt = Date.now();
       function close() { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
-      modal.onclick = ev => { if (ev.target === modal) { close(); resolve(null); } };
+      // ignore the tail of the touch that opened the picker (it would otherwise cancel it)
+      modal.onclick = ev => { if (ev.target === modal && Date.now() - openedAt > 600) { close(); resolve(null); } };
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
     });
@@ -629,6 +631,7 @@
     let promo;
     if (ms[0].promotion) {
       locked = true;
+      await sleep(180);
       promo = await askPromotion(userColor);
       locked = false;
       if (!promo) return;
