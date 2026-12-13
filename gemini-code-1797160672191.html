@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChessForge — Monochrome Chess Puzzles</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-board-classic theme-pieces-classic">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>ChessForge</h1>
+        <span class="subtitle">Monochrome Chess Puzzles</span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn ghost" id="btn-open-settings">Settings & Themes</button>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <!-- Board & Puzzle Stage -->
+      <section class="card board-card">
+        <div class="level-header">
+          <div class="level-meta">
+            <span class="level-num" id="level-title">Level #1</span>
+            <span class="diff-pill" id="diff-badge">Easy • 1 Move</span>
+          </div>
+
+          <div class="jump-group">
+            <label for="level-input">Level</label>
+            <input type="number" id="level-input" min="1" max="1000" value="1" />
+            <button type="button" class="btn small" id="btn-go">Go</button>
+          </div>
+        </div>
+
+        <div class="status-strip" id="turn-banner">White to move</div>
+
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="Chessboard"></div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn secondary" id="btn-retry">Retry</button>
+          <button type="button" class="btn secondary" id="btn-hint">Hint</button>
+          <button type="button" class="btn primary" id="btn-next" disabled>Next Level</button>
+        </div>
+
+        <div class="feedback" id="feedback">Select a white piece and click a legal target square.</div>
+      </section>
+
+      <!-- Progress, Medals & Milestones -->
+      <aside class="card side-card">
+        <section class="block">
+          <h2>Progress</h2>
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric-val" id="solved-count">0</span>
+              <span class="metric-lbl">Solved / 1000</span>
+            </div>
+            <div class="metric">
+              <span class="metric-val" id="medal-count">0</span>
+              <span class="metric-lbl">Medals (Every 10)</span>
+            </div>
+            <div class="metric">
+              <span class="metric-val" id="theme-unlock-count">1</span>
+              <span class="metric-lbl">Themes (Every 50)</span>
+            </div>
+          </div>
+
+          <div class="milestone-progress">
+            <div class="milestone-labels">
+              <span id="next-medal-label">Next Medal: 10 solved</span>
+              <span id="next-theme-label">Next Theme: 50 solved</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="medal-progress-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2>Difficulty Tiers</h2>
+          <ul class="tier-list">
+            <li><strong>Levels 1–400 (Easy):</strong> 1-move solutions</li>
+            <li><strong>Levels 401–800 (Medium):</strong> 2-move tactical lines</li>
+            <li><strong>Levels 801–1000 (Hard):</strong> 3+ move combinations</li>
+          </ul>
+        </section>
+
+        <section class="block">
+          <h2>Earned Medals</h2>
+          <div class="medals-grid" id="medals-grid"></div>
+        </section>
+
+        <section class="block hint-panel" id="hint-box">
+          <strong>Hint:</strong> Click <em>Hint</em> to highlight the key move idea.
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Settings & Themes Modal Drawer -->
+  <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-title">Settings & Themes</h2>
+        <button type="button" class="icon-btn" id="btn-close-settings" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="settings-section">
+          <h3>Board Themes (Unlocks every 50 solved levels)</h3>
+          <div class="theme-list" id="board-theme-list"></div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Piece Themes (Unlocks every 50 solved levels)</h3>
+          <div class="theme-list" id="piece-theme-list"></div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Gameplay Preferences</h3>
+          <label class="toggle-row">
+            <span>Show move dots & coordinates</span>
+            <input type="checkbox" id="opt-guides" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Sound effects on moves & unlocks</span>
+            <input type="checkbox" id="opt-sound" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Auto-advance after solving</span>
+            <input type="checkbox" id="opt-autoadvance" />
+          </label>
+        </div>
+
+        <div class="settings-section danger-zone">
+          <button type="button" class="btn danger" id="btn-reset-all">Reset All Progress & Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
