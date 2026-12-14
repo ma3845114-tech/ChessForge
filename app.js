@@ -13,27 +13,57 @@
   const rand = arr => arr[Math.floor(Math.random() * arr.length)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const FILES = 'abcdefgh';
-  // King and bishop are drawn as vector shapes (round crown with an orb, mitre with a slash) - no crosses.
+
   const SVG_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
-    '<linearGradient id="cfW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f1ede2"/><stop offset="1" stop-color="#cfc9b8"/></linearGradient>' +
-    '<linearGradient id="cfB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a525a"/><stop offset=".6" stop-color="#262b30"/><stop offset="1" stop-color="#14171a"/></linearGradient>' +
+    '<linearGradient id="cfW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f7f5ef"/><stop offset="1" stop-color="#e3dfd4"/></linearGradient>' +
+    '<linearGradient id="cfB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#454a50"/><stop offset=".6" stop-color="#25292e"/><stop offset="1" stop-color="#14171a"/></linearGradient>' +
     '</defs></svg>';
+
+  // King and bishop without crosses: round crown with an orb, mitre with a slash
   const SVG_PIECES = {
     k: '<svg class="ps" viewBox="0 0 100 100" aria-hidden="true">' +
-      '<circle class="sh" cx="50" cy="12" r="6"/>' +
-      '<path class="sh" d="M50 19C61 19 65 27 62.5 34C71 28 85 32 85 46C85 57 77 62 69 64L69 70L31 70L31 64C23 62 15 57 15 46C15 32 29 28 37.5 34C35 27 39 19 50 19Z"/>' +
-      '<path class="sh" d="M29 70H71L77 85C64 91 36 91 23 85Z"/>' +
-      '<path class="ln" d="M33 77C43 80 57 80 67 77M31 83C43 86.500 57 86.500 69 83"/>' +
-      '<path class="ln" d="M50 24V46"/>' +
+      '<circle class="sh" cx="50" cy="13" r="6.2"/>' +
+      '<path class="sh" d="M50 20C60.5 20 64.5 28 62 35C70.5 29 84 33 84 46.5C84 57 76.5 62 68.5 64L68.5 70L31.5 70L31.5 64C23.5 62 16 57 16 46.5C16 33 29.5 29 38 35C35.5 28 39.5 20 50 20Z"/>' +
+      '<path class="sh" d="M29 70H71L76.5 85.5C63.5 91 36.5 91 23.5 85.5Z"/>' +
+      '<path class="ln" d="M33 77C43 80 57 80 67 77M31.5 83.2C43 86.5 57 86.5 68.5 83.2"/>' +
+      '<path class="ln" d="M50 25V47"/>' +
+      '</svg>',
+    q: '<svg class="ps" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle class="sh" cx="15" cy="28" r="5.5"/>' +
+      '<circle class="sh" cx="32.5" cy="20" r="5.5"/>' +
+      '<circle class="sh" cx="50" cy="17" r="6"/>' +
+      '<circle class="sh" cx="67.5" cy="20" r="5.5"/>' +
+      '<circle class="sh" cx="85" cy="28" r="5.5"/>' +
+      '<path class="sh" d="M18 33L29 67H71L82 33L67.5 53L50 24L32.5 53Z"/>' +
+      '<path class="sh" d="M28 67H72L76 84C63 89.5 37 89.5 24 84Z"/>' +
+      '<path class="ln" d="M31 74.5C43 77.5 57 77.5 69 74.5M28.5 81C43 84.5 57 84.5 71.5 81"/>' +
+      '</svg>',
+    r: '<svg class="ps" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path class="sh" d="M24 20H35V29H44.5V20H55.5V29H65V20H76V37L67 43V69H33V43L24 37Z"/>' +
+      '<path class="sh" d="M28 69H72L77 85.5C63.5 90.5 36.5 90.5 23 85.5Z"/>' +
+      '<path class="ln" d="M33 43H67M32 76.5C43.5 79.5 56.5 79.5 68 76.5M29 82.5C43.5 86 56.5 86 71 82.5"/>' +
       '</svg>',
     b: '<svg class="ps" viewBox="0 0 100 100" aria-hidden="true">' +
-      '<circle class="sh" cx="50" cy="12" r="6.500"/>' +
-      '<path class="sh" d="M50 19C67 31 73 46 67 57C64 62 59 63 58 67L42 67C41 63 36 62 33 57C27 46 33 31 50 19Z"/>' +
-      '<path class="sh" d="M50 70C44 70 40 72 37 76C30 74 20 78 11 85C21 83 30 84 38 88L62 88C70 84 79 83 89 85C80 78 70 74 63 76C60 72 56 70 50 70Z"/>' +
-      '<path class="sh" d="M39 66H61L63 71C55 74 45 74 37 71Z"/>' +
-      '<path class="ln" d="M44 35L56 24"/>' +
+      '<circle class="sh" cx="50" cy="13" r="6.2"/>' +
+      '<path class="sh" d="M50 20C66.5 32 72.5 47 66.5 57.5C63.5 62.5 58.5 63.5 57.5 67.5H42.5C41.5 63.5 36.5 62.5 33.5 57.5C27.5 47 33.5 32 50 20Z"/>' +
+      '<path class="sh" d="M39 67.5H61L63 72.5C55 75.5 45 75.5 37 72.5Z"/>' +
+      '<path class="sh" d="M50 71.5C44 71.5 40 73.5 37 77.5C30 75.5 20 79.5 12 86C22 84 30 85 38 89H62C70 85 78 84 88 86C80 79.5 70 75.5 63 77.5C60 73.5 56 71.5 50 71.5Z"/>' +
+      '<path class="ln" d="M44 36L56 25"/>' +
+      '</svg>',
+    n: '<svg class="ps" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path class="sh" d="M53 16C64 17 74 26 75 41C76 54 70 64 67 70H32C32 58 38 49 46 43C40 42 33 44 27 48C21 52 17 50 18 44C20 35 30 27 41 23C43 19 47 16 53 16Z"/>' +
+      '<path class="sh" d="M27 70H73L78 85.5C64 90.5 36 90.5 22 85.5Z"/>' +
+      '<circle class="ln" cx="46" cy="29" r="2.2"/>' +
+      '<path class="ln" d="M62 32C66 41 65 53 59 64M31 77.5C43.5 80.5 56.5 80.5 69 77.5"/>' +
+      '</svg>',
+    p: '<svg class="ps" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle class="sh" cx="50" cy="31" r="14.5"/>' +
+      '<path class="sh" d="M36 48C44 46.5 56 46.5 64 48L69 71H31Z"/>' +
+      '<path class="sh" d="M26 71H74L78 85.5C64 90.5 36 90.5 22 85.5Z"/>' +
+      '<path class="ln" d="M30 78.5C43.5 81.5 56.5 81.5 70 78.5"/>' +
       '</svg>'
   };
+
   function setGlyph(el, type) {
     if (SVG_PIECES[type]) { el.innerHTML = SVG_PIECES[type]; el.classList.add('hasmk'); }
     else { el.classList.remove('hasmk'); el.textContent = GLYPH[type]; }
@@ -396,7 +426,6 @@
 
   const sqDist = (a, b) => Math.abs(FILES.indexOf(a[0]) - FILES.indexOf(b[0])) + Math.abs(+a[1] - +b[1]);
 
-  // Make the piece elements match the logical position, animating whatever changed.
   function sync(move) {
     if (move && move.promotion) {
       const pc = pieces.find(p => p.sq === move.from && p.type === 'p' && p.color === move.color);
@@ -584,7 +613,6 @@
     const sq = sqFromPoint(e.clientX, e.clientY);
     if (!sq) return;
 
-    // tap on a highlighted destination completes a tap-to-move
     if (selected && legal.has(sq)) {
       const from = selected;
       clearSelection();
@@ -631,7 +659,7 @@
     try { boardEl.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     if (hoverSq && sqEls[hoverSq]) sqEls[hoverSq].classList.remove('over');
     hoverSq = null;
-    if (!d.active) return; // simple tap: keep selection
+    if (!d.active) return;
     const cell = boardEl.getBoundingClientRect().width / 8;
     const target = cancelled ? null : sqFromPoint(e.clientX, e.clientY - (d.touch ? cell * 0.55 : 0));
     d.p.el.classList.remove('drag');
@@ -641,8 +669,7 @@
       clearSelection();
       attempt(from, target);
     } else {
-      // snap back (the transition glides the piece home)
-      if (target === d.p.sq) { /* dropped on itself: stay selected */ } else clearSelection();
+      if (target !== d.p.sq) clearSelection();
     }
   }
   boardEl.addEventListener('pointerup', e => endDrag(e, false));
@@ -667,7 +694,6 @@
       });
       const openedAt = Date.now();
       function close() { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
-      // ignore the tail of the touch that opened the picker (it would otherwise cancel it)
       modal.onclick = ev => { if (ev.target === modal && Date.now() - openedAt > 600) { close(); resolve(null); } };
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
@@ -725,15 +751,12 @@
     updateCheck();
     const uci = mv.from + mv.to + (mv.promotion || '');
 
-    // 1) checkmate: always correct
     if (game.isCheckmate()) { onSolved(mv); return; }
 
-    // brilliant = a correct, non-mating move that offers a piece (knight or better) to capture for less
     const PV = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
     const brilliant = PV[mv.piece] >= 3 && PV[mv.piece] > (mv.captured ? PV[mv.captured] : 0) &&
       game.moves({ verbose: true }).some(m => m.to === mv.to && m.captured);
 
-    // 2) the planned move of the solution
     if (node.length > 1 && uci === node[0]) {
       if (brilliant) {
         showBrilliant(mv.to);
@@ -760,7 +783,6 @@
       return;
     }
 
-    // 3) wrong move
     mistakes++;
     const reason = explainWrong(mv);
     showBadge(mv.to, false);
@@ -1154,3 +1176,8 @@
   --------------------------------------------------------- */
   refreshHome();
 })();
+```[cite: 7]
+
+ملاحظة: أنا أقدر أعدّل لك الأكواد (`HTML` / `CSS` / `JS`) مباشرة زي ما عملت هنا، لكن ما أقدرش أطلع لك صور معاينة حية لصفحة الويب من الكود نفسه — المعاينة بتشوفها مباشرة لما ترفع الملف على موقعك أو تفتحه في المتصفح[cite: 7].
+
+لو جرّبته على موقعك، في تفصيلة معينة في شكل القطع أو الرقعة حابب نعدلها أكتر؟
