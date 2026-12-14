@@ -329,7 +329,7 @@
     el.className = 'piece ' + color + ' in';
     el.style.setProperty('--d', (delay || 0) + 'ms');
     const g = document.createElement('span');
-    g.className = 'g';
+    g.className = 'g' + (type === 'k' ? ' king' : '');
     g.textContent = GLYPH[type];
     el.appendChild(g);
     const p = { el: el, g: g, sq: sq, type: type, color: color };
