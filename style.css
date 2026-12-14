@@ -189,6 +189,8 @@ button { font: inherit; color: inherit; }
 .level-card:active { transform: scale(.97); }
 .level-card[data-level="medium"] { --c1: #e8b24f; --c2: #d98a34; }
 .level-card[data-level="hard"] { --c1: #e8786f; --c2: #c9505a; }
+.level-card[data-level="brilliant"] { --c1: #60cde6; --c2: #2a8fc0; }
+.screen.active .level-card:nth-child(4) { animation-delay: .38s; }
 .level-icon {
   width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; font-size: 40px; color: #10171b;
   background: linear-gradient(150deg, var(--c1), var(--c2));
@@ -479,13 +481,17 @@ button { font: inherit; color: inherit; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 
-/* custom svg pieces (king, bishop) */
-.piece.w, .promo-btn.w { --pf: #f8f5ec; --ps: #2a2f33; --pc: #2a2f33; }
-.piece.b, .promo-btn.b { --pf: #22262b; --ps: #0d1013; --pc: #9aa5ac; }
-.gsvg { display: block; width: 1.05em; height: 1.05em; fill: var(--pf); stroke: var(--ps); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
-.gsvg .cut { stroke: var(--pc); }
-.piece .g:has(.gsvg) { display: flex; }
-.promo-btn .gsvg { width: 1em; height: 1em; }
+/* king / bishop vector pieces */
+.ps { display: block; width: .96em; height: .96em; margin: -2% auto 0; overflow: visible; }
+.ps .sh { stroke-linejoin: round; stroke-width: 2.6; }
+.ps .ln { fill: none; stroke-linecap: round; stroke-width: 2; }
+.piece.w .ps .sh, .promo-btn.w .ps .sh { fill: url(#cfW); stroke: #0c0e10; }
+.piece.w .ps .ln, .promo-btn.w .ps .ln { stroke: #4a4f54; }
+.piece.b .ps .sh, .promo-btn.b .ps .sh { fill: url(#cfB); stroke: #000; }
+.piece.b .ps .ln, .promo-btn.b .ps .ln { stroke: #9aa5ac; }
+.piece .g.hasmk { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .3)); }
+.piece.drag .g.hasmk { filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .38)); }
+.promo-btn .ps { width: 1em; height: 1em; }
 
 /* capture ring: perfectly centred */
 .sq.legal.cap::after { box-sizing: border-box; left: 6%; top: 6%; width: 88%; height: 88%; border-width: 5px; }
