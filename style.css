@@ -477,3 +477,7 @@ button { font: inherit; color: inherit; }
   box-shadow: 0 12px 30px rgba(0, 0, 0, .5); transition: opacity .3s ease, transform .35s var(--spring);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* king without the cross: crop the glyph's top cross so it reads as a plain crown */
+.piece .g.king { clip-path: inset(28% 0 0 0); transform: translateY(-3%) ; }
+.piece.drag .g.king { transform: translateY(-3%) scale(1.22); }
