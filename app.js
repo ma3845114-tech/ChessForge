@@ -13,6 +13,14 @@
   const rand = arr => arr[Math.floor(Math.random() * arr.length)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const FILES = 'abcdefgh';
+  // Custom drawn king (orb on top, no cross) and bishop (mitre, no cross) so every device shows the same shapes
+  const SVG_PIECES = {
+    k: '<svg class="gsvg" viewBox="0 0 45 45" aria-hidden="true"><g stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="22.5" cy="9.5" r="3.6"/><path d="M19.5 14.5h6l.8 3.2h-7.6z"/><path d="M15 21c0-3 3.4-4.4 7.5-4.4S30 18 30 21c0 3-1.6 5-2.6 6.4L30.4 34H14.6l3-6.6C16.6 26 15 24 15 21z"/><path d="M12 34h21v4.4a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2z"/><path class="cut" d="M17.6 27.6h9.8" fill="none"/></g></svg>',
+    b: '<svg class="gsvg" viewBox="0 0 45 45" aria-hidden="true"><g stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="22.5" cy="8.2" r="2.8"/><path d="M22.5 11.4c5.6 4.2 7.6 9 5.8 13.2-.8 1.8-2.2 2.6-2.2 3.8h-7.2c0-1.2-1.4-2-2.2-3.8-1.8-4.2.2-9 5.8-13.2z"/><path d="M17 28.4h11v3.2H17z"/><path d="M18.6 31.6h7.8l2.4 4.4H16.2z"/><path d="M12.5 36h20v2.6a1.8 1.8 0 0 1-1.8 1.8H14.3a1.8 1.8 0 0 1-1.8-1.8z"/><path class="cut" d="M20.6 16.2l4.2 4.4" fill="none"/></g></svg>'
+  };
+  function setGlyph(el, type) {
+    if (SVG_PIECES[type]) el.innerHTML = SVG_PIECES[type]; else el.textContent = GLYPH[type];
+  }
   const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟︎' };
   const NAME = { k: 'King', q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight', p: 'Pawn' };
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -329,8 +337,8 @@
     el.className = 'piece ' + color + ' in';
     el.style.setProperty('--d', (delay || 0) + 'ms');
     const g = document.createElement('span');
-    g.className = 'g' + (type === 'k' ? ' king' : '');
-    g.textContent = GLYPH[type];
+    g.className = 'g';
+    setGlyph(g, type);
     el.appendChild(g);
     const p = { el: el, g: g, sq: sq, type: type, color: color };
     place(p);
@@ -400,7 +408,7 @@
         if (p.pendingGlyph) {
           p.pendingGlyph = false;
           setTimeout(() => {
-            p.g.textContent = GLYPH[p.type];
+            setGlyph(p.g, p.type);
             p.el.classList.add('pop');
             setTimeout(() => p.el.classList.remove('pop'), 560);
           }, 240);
@@ -498,6 +506,21 @@
     b.innerHTML = '<span>' + (good ? CHECK_SVG : X_SVG) + '</span>';
     piecesEl.appendChild(b);
     return b;
+  }
+
+  function showBrilliant(sq) {
+    const pos = posOf(sq);
+    const b = document.createElement('div');
+    b.className = 'badge brill';
+    b.style.setProperty('--x', pos.col);
+    b.style.setProperty('--y', pos.row);
+    b.innerHTML = '<span>!!</span>';
+    piecesEl.appendChild(b);
+    const t = document.createElement('div');
+    t.className = 'brill-text';
+    t.textContent = 'Brilliant';
+    $('#boardWrap').appendChild(t);
+    setTimeout(() => t.remove(), 1700);
   }
 
   function showResult(good) {
@@ -609,7 +632,7 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'promo-btn ' + color;
-        b.textContent = GLYPH[t];
+        setGlyph(b, t);
         b.setAttribute('aria-label', NAME[t]);
         b.addEventListener('click', () => { close(); resolve(t); });
         row.appendChild(b);
@@ -677,11 +700,22 @@
     // 1) checkmate: always correct
     if (game.isCheckmate()) { onSolved(mv); return; }
 
+    // brilliant = a correct, non-mating move that offers a piece (knight or better) to capture for less
+    const PV = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+    const brilliant = PV[mv.piece] >= 3 && PV[mv.piece] > (mv.captured ? PV[mv.captured] : 0) &&
+      game.moves({ verbose: true }).some(m => m.to === mv.to && m.captured);
+
     // 2) the planned move of the solution
     if (node.length > 1 && uci === node[0]) {
-      showBadge(mv.to, true);
-      flash('green', false);
-      coachSay('Correct! Let\'s see how ' + sideName(game.turn()) + ' defends...', 'happy');
+      if (brilliant) {
+        showBrilliant(mv.to);
+        flash('cyan', false);
+        coachSay('Brilliant!! You offered your ' + NAME[mv.piece].toLowerCase() + ' and the attack still wins. Let\'s see how ' + sideName(game.turn()) + ' defends...', 'happy');
+      } else {
+        showBadge(mv.to, true);
+        flash('green', false);
+        coachSay('Correct! Let\'s see how ' + sideName(game.turn()) + ' defends...', 'happy');
+      }
       await sleep(620);
       const keys = Object.keys(node[1]);
       const replyUci = keys[0];
