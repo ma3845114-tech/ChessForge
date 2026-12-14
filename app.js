@@ -13,14 +13,33 @@
   const rand = arr => arr[Math.floor(Math.random() * arr.length)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const FILES = 'abcdefgh';
-  // Custom drawn king (orb on top, no cross) and bishop (mitre, no cross) so every device shows the same shapes
+  // King and bishop are drawn as vector shapes (round crown with an orb, mitre with a slash) - no crosses.
+  const SVG_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+    '<linearGradient id="cfW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f1ede2"/><stop offset="1" stop-color="#cfc9b8"/></linearGradient>' +
+    '<linearGradient id="cfB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a525a"/><stop offset=".6" stop-color="#262b30"/><stop offset="1" stop-color="#14171a"/></linearGradient>' +
+    '</defs></svg>';
   const SVG_PIECES = {
-    k: '<svg class="gsvg" viewBox="0 0 45 45" aria-hidden="true"><g stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="22.5" cy="9.5" r="3.6"/><path d="M19.5 14.5h6l.8 3.2h-7.6z"/><path d="M15 21c0-3 3.4-4.4 7.5-4.4S30 18 30 21c0 3-1.6 5-2.6 6.4L30.4 34H14.6l3-6.6C16.6 26 15 24 15 21z"/><path d="M12 34h21v4.4a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2z"/><path class="cut" d="M17.6 27.6h9.8" fill="none"/></g></svg>',
-    b: '<svg class="gsvg" viewBox="0 0 45 45" aria-hidden="true"><g stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="22.5" cy="8.2" r="2.8"/><path d="M22.5 11.4c5.6 4.2 7.6 9 5.8 13.2-.8 1.8-2.2 2.6-2.2 3.8h-7.2c0-1.2-1.4-2-2.2-3.8-1.8-4.2.2-9 5.8-13.2z"/><path d="M17 28.4h11v3.2H17z"/><path d="M18.6 31.6h7.8l2.4 4.4H16.2z"/><path d="M12.5 36h20v2.6a1.8 1.8 0 0 1-1.8 1.8H14.3a1.8 1.8 0 0 1-1.8-1.8z"/><path class="cut" d="M20.6 16.2l4.2 4.4" fill="none"/></g></svg>'
+    k: '<svg class="ps" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle class="sh" cx="50" cy="12" r="6"/>' +
+      '<path class="sh" d="M50 19C61 19 65 27 62.5 34C71 28 85 32 85 46C85 57 77 62 69 64L69 70L31 70L31 64C23 62 15 57 15 46C15 32 29 28 37.5 34C35 27 39 19 50 19Z"/>' +
+      '<path class="sh" d="M29 70H71L77 85C64 91 36 91 23 85Z"/>' +
+      '<path class="ln" d="M33 77C43 80 57 80 67 77M31 83C43 86.500 57 86.500 69 83"/>' +
+      '<path class="ln" d="M50 24V46"/>' +
+      '</svg>',
+    b: '<svg class="ps" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle class="sh" cx="50" cy="12" r="6.500"/>' +
+      '<path class="sh" d="M50 19C67 31 73 46 67 57C64 62 59 63 58 67L42 67C41 63 36 62 33 57C27 46 33 31 50 19Z"/>' +
+      '<path class="sh" d="M50 70C44 70 40 72 37 76C30 74 20 78 11 85C21 83 30 84 38 88L62 88C70 84 79 83 89 85C80 78 70 74 63 76C60 72 56 70 50 70Z"/>' +
+      '<path class="sh" d="M39 66H61L63 71C55 74 45 74 37 71Z"/>' +
+      '<path class="ln" d="M44 35L56 24"/>' +
+      '</svg>'
   };
   function setGlyph(el, type) {
-    if (SVG_PIECES[type]) el.innerHTML = SVG_PIECES[type]; else el.textContent = GLYPH[type];
+    if (SVG_PIECES[type]) { el.innerHTML = SVG_PIECES[type]; el.classList.add('hasmk'); }
+    else { el.classList.remove('hasmk'); el.textContent = GLYPH[type]; }
   }
+  if (document.body) document.body.insertAdjacentHTML('beforeend', SVG_DEFS);
+  else document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', SVG_DEFS));
   const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟︎' };
   const NAME = { k: 'King', q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight', p: 'Pawn' };
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -28,7 +47,7 @@
   const CHECK_SVG = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const X_SVG = '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  const DATA = Object.assign({ easy: [], medium: [], hard: [] }, window.CHESSFORGE_PUZZLES || {});
+  const DATA = Object.assign({ easy: [], medium: [], hard: [], brilliant: [] }, window.CHESSFORGE_PUZZLES || {});
   const missing = [];
   if (typeof Chess === 'undefined') missing.push('chess.min.js');
   if (!window.CHESSFORGE_PUZZLES) missing.push('puzzles.js');
@@ -44,7 +63,8 @@
   const LEVELS = [
     { key: 'easy', title: 'Easy', sub: 'Mate in 1', icon: '♙', desc: 'Find the single move that checkmates the king.' },
     { key: 'medium', title: 'Medium', sub: 'Mate in 2', icon: '♘', desc: 'Two moves to victory. Think about every reply.' },
-    { key: 'hard', title: 'Hard', sub: 'Mate in 3+', icon: '♕', desc: 'Deep combinations with sacrifices and quiet moves.' }
+    { key: 'hard', title: 'Hard', sub: 'Mate in 3+', icon: '♕', desc: 'Deep combinations with sacrifices and quiet moves.' },
+    { key: 'brilliant', title: 'Brilliant', sub: 'Sacrifice to win', icon: '♛', desc: 'Offer a piece to win the game. Find the !! move.', extra: true }
   ];
 
   /* ---------------------------------------------------------
@@ -74,6 +94,14 @@
       'Look for a move that leaves the opponent only one reply.',
       'Shut every door around the king, or drag it into the open.',
       'Don\'t rush. Check each reply in your head before you move.'
+    ],
+    brilliant: [
+      'The winning move gives something up. Offer a piece that cannot be ignored.',
+      'If the first idea is a quiet capture, look at the sacrifices instead.',
+      'A sacrifice works when the reply is forced. Check what the opponent MUST do.',
+      'Ask what the sacrificed piece drags the king into, or takes away from it.',
+      'Look at moves that put a piece where it can simply be captured.',
+      'Brilliant moves look wrong first. Calculate them anyway.'
     ]
   };
 
@@ -164,7 +192,7 @@
   --------------------------------------------------------- */
   function refreshHome() {
     let total = 0, done = 0;
-    LEVELS.forEach(l => { total += DATA[l.key].length; done += solvedSets[l.key].size; });
+    LEVELS.forEach(l => { if (l.extra) return; total += DATA[l.key].length; done += solvedSets[l.key].size; });
     $('#homeTotal').textContent = total;
     $('#homeSolved').textContent = done;
   }
