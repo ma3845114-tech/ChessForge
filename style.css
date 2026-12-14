@@ -478,6 +478,25 @@ button { font: inherit; color: inherit; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* king without the cross: crop the glyph's top cross so it reads as a plain crown */
-.piece .g.king { clip-path: inset(28% 0 0 0); transform: translateY(-3%) ; }
-.piece.drag .g.king { transform: translateY(-3%) scale(1.22); }
+
+/* custom svg pieces (king, bishop) */
+.piece.w, .promo-btn.w { --pf: #f8f5ec; --ps: #2a2f33; --pc: #2a2f33; }
+.piece.b, .promo-btn.b { --pf: #22262b; --ps: #0d1013; --pc: #9aa5ac; }
+.gsvg { display: block; width: 1.05em; height: 1.05em; fill: var(--pf); stroke: var(--ps); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+.gsvg .cut { stroke: var(--pc); }
+.piece .g:has(.gsvg) { display: flex; }
+.promo-btn .gsvg { width: 1em; height: 1em; }
+
+/* capture ring: perfectly centred */
+.sq.legal.cap::after { box-sizing: border-box; left: 6%; top: 6%; width: 88%; height: 88%; border-width: 5px; }
+
+/* brilliant move */
+.glow.cyan { box-shadow: 0 0 0 2px rgba(96, 205, 230, .55), 0 0 36px 10px rgba(96, 205, 230, .42); }
+.tint.cyan { background: radial-gradient(circle at 50% 50%, rgba(96, 205, 230, .26), rgba(96, 205, 230, .09) 70%); }
+.badge.brill span { background: #26a6c4; color: #fff; font-weight: 900; font-size: calc(var(--board) * .05); width: 52%; height: 52%; right: 0; top: 0; letter-spacing: -1px; }
+.brill-text {
+  position: absolute; left: 50%; top: 42%; z-index: 45; pointer-events: none; transform: translate(-50%, -50%);
+  padding: 10px 26px; border-radius: 999px; font-weight: 800; font-size: 26px; letter-spacing: .5px; color: #e9fbff;
+  background: rgba(38, 166, 196, .88); box-shadow: 0 0 40px 8px rgba(96, 205, 230, .45); animation: brillIn 1.6s ease-out forwards;
+}
+@keyframes brillIn { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 28% { transform: translate(-50%, -50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60%) scale(.96); } }
