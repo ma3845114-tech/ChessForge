@@ -1,0 +1,22 @@
+// chessForge service worker: lets the game open and play with no internet.
+// Pages: network first (so updates show up), cache fallback. Everything else: cache first.
+const CACHE = 'chessforge-v2';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  const isPage = r.mode === 'navigate' || r.destination === 'document';
+  if (isPage) {
+    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => { c.put('index.html', cp.clone()); c.put(r, cp); }); return res; })
+      .catch(() => caches.match(r).then(m => m || caches.match('index.html') || caches.match('./'))));
+  } else {
+    e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; })));
+  }
+});
