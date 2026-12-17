@@ -1,0 +1,7 @@
+{
+  "appId": "com.chessforge.app",
+  "appName": "chessForge",
+  "webDir": "www",
+  "backgroundColor": "#12171b",
+  "server": { "androidScheme": "https" }
+}
